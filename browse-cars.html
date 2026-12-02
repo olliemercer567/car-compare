@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarCompare | Premium Browse Fleet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb { background: #21262d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #30363d; }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            green: '#4ade80',    
+                            darkGreen: '#1e3a24',
+                            bgDark: '#0d1117',   
+                            cardBg: '#161b22',   
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-bgDark text-gray-100 font-sans overflow-x-hidden pt-20">
+
+    <nav class="fixed top-0 left-0 w-full z-50 bg-brand-bgDark/80 backdrop-blur-md border-b border-gray-800/50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="w-6 h-6 rounded-full border-2 border-brand-green flex items-center justify-center">
+                    <div class="w-2 h-2 bg-brand-green rounded-full"></div>
+                </div>
+                <span class="text-white font-bold text-lg tracking-tight">CarCompare</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-400">
+                <a href="index.html" class="hover:text-brand-green transition">Home</a>
+                <a href="browse-cars.html" class="text-white hover:text-brand-green transition">Browse Cars</a>
+                <a href="compare-cars.html" class="hover:text-brand-green transition">Compare Matrix</a>
+                <a href="saved.html" class="hover:text-brand-green transition">Saved Cars</a>
+            </div>
+
+            <div>
+                <button class="border border-brand-green text-brand-green px-5 py-1.5 rounded-md text-sm font-medium hover:bg-brand-green hover:text-brand-bgDark transition duration-300">
+                    Login
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="border-b border-gray-800 pb-6 mb-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-green">Live Registry</span>
+            <h1 class="text-3xl font-bold text-white tracking-tight mt-1">Explore Your Luxury Fleet</h1>
+            <p class="text-sm text-gray-400 mt-1">Instant client-side multi-tier filtering running over your harvested premium database.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <div class="lg:col-span-1 bg-brand-cardBg border border-gray-800 rounded-2xl p-6 h-fit sticky top-28 space-y-6">
+                <div>
+                    <h3 class="text-white font-semibold text-base mb-1">Filter Fleet</h3>
+                    <p class="text-xs text-gray-400">Refine matching items instantly</p>
+                </div>
+                
+                <hr class="border-gray-800">
+
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Keyword Lookup</label>
+                    <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="e.g. M3, RS6, AMG, Coupe..." class="w-full bg-brand-bgDark border border-gray-700 text-white placeholder-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Manufacturer</label>
+                    <select id="filterMake" onchange="populateModelDropdown(); applyFilters();" class="w-full bg-brand-bgDark border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green cursor-pointer">
+                        <option value="ALL">All Brands</option>
+                    </select>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Specific Model Lineup</label>
+                    <select id="filterModel" onchange="applyFilters()" class="w-full bg-brand-bgDark border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green cursor-pointer">
+                        <option value="ALL">All Models</option>
+                    </select>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Max Budget</label>
+                        <span id="priceLabel" class="text-xs font-semibold text-brand-green">Max</span>
+                    </div>
+                    <input type="range" id="filterPrice" min="0" max="150000" step="500" value="150000" oninput="updatePriceLabel(); applyFilters();" class="w-full accent-brand-green cursor-pointer bg-gray-800 h-1.5 rounded-lg">
+                </div>
+
+                <button onclick="resetAllFilters()" class="w-full bg-gray-800 hover:bg-gray-700 text-white font-medium text-xs py-2 rounded-lg transition duration-200">
+                    Clear Active Filters
+                </button>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div class="flex justify-between items-center mb-4 px-2">
+                    <p class="text-xs text-gray-400 font-medium">Showing <span id="matchCount" class="text-brand-green font-bold">0</span> match(es)</p>
+                </div>
+
+                <div id="carsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                </div>
+
+                <div id="emptyState" class="hidden text-center py-24 bg-brand-cardBg border border-dashed border-gray-800 rounded-2xl p-8">
+                    <div class="w-12 h-12 rounded-full bg-gray-900 border border-gray-800 flex items-center justify-center mx-auto mb-3">
+                        <span class="text-gray-500 text-xl">🔍</span>
+                    </div>
+                    <h3 class="text-white font-semibold text-base">No Matching Configurations</h3>
+                    <p class="text-gray-400 text-xs mt-1 max-w-xs mx-auto">Try lowering your filter strictness or clearing keyword string variables.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000/api";
+        let localRegistryCache = [];
+        let MODEL_DICTIONARY = {};
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await downloadActiveInventory();
+        });
+
+        async function downloadActiveInventory() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/cars`);
+                const payload = await response.json();
+                
+                if (payload.status === "success" && payload.data) {
+                    localRegistryCache = payload.data;
+                    buildDynamicFilters(localRegistryCache);
+                    applyFilters();
+                }
+            } catch (err) {
+                console.error("Critical Connection Error fetching vehicle listings:", err);
+            }
+        }
+
+        function buildDynamicFilters(cars) {
+            const makeSelect = document.getElementById('filterMake');
+            makeSelect.innerHTML = '<option value="ALL">All Brands</option>';
+            MODEL_DICTIONARY = {};
+
+            cars.forEach(car => {
+                if (!car.make) return;
+                const makeKey = String(car.make).toLowerCase();
+                
+                if (!MODEL_DICTIONARY[makeKey]) {
+                    MODEL_DICTIONARY[makeKey] = new Set();
+                }
+                if (car.model) {
+                    MODEL_DICTIONARY[makeKey].add(car.model);
+                }
+            });
+
+            Object.keys(MODEL_DICTIONARY).sort().forEach(make => {
+                const opt = document.createElement('option');
+                opt.value = make;
+                opt.textContent = make.toUpperCase();
+                makeSelect.appendChild(opt);
+            });
+        }
+
+        function populateModelDropdown() {
+            const makeSelect = document.getElementById('filterMake').value;
+            const modelSelect = document.getElementById('filterModel');
+            
+            modelSelect.innerHTML = '<option value="ALL">All Models</option>';
+            
+            if (makeSelect !== "ALL" && MODEL_DICTIONARY[makeSelect]) {
+                Array.from(MODEL_DICTIONARY[makeSelect]).sort().forEach(model => {
+                    const opt = document.createElement('option');
+                    opt.value = model;
+                    opt.textContent = model;
+                    modelSelect.appendChild(opt);
+                });
+            }
+        }
+
+        function updatePriceLabel() {
+            const val = document.getElementById('filterPrice').value;
+            document.getElementById('priceLabel').textContent = `£${parseInt(val).toLocaleString()}`;
+        }
+
+        function applyFilters() {
+            const searchVal = document.getElementById('filterSearch').value.toLowerCase().trim();
+            const makeVal = document.getElementById('filterMake').value;
+            const modelVal = document.getElementById('filterModel').value;
+            const priceMax = parseInt(document.getElementById('filterPrice').value);
+
+            const filteredArray = localRegistryCache.filter(car => {
+                // Safe keyword searching across existing fields
+                if (searchVal) {
+                    const haystack = `${car.make || ''} ${car.heading || ''} ${car.model || ''} ${car.year || ''}`.toLowerCase();
+                    if (!haystack.includes(searchVal)) return false;
+                }
+
+                if (makeVal !== "ALL" && String(car.make || '').toLowerCase() !== makeVal.toLowerCase()) {
+                    return false;
+                }
+
+                if (modelVal !== "ALL" && String(car.model || '').toLowerCase() !== modelVal.toLowerCase()) {
+                    return false;
+                }
+
+                if (car.price_gbp && parseInt(car.price_gbp) > priceMax) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            renderGridCards(filteredArray);
+        }
+
+        function renderGridCards(cars) {
+            const grid = document.getElementById('carsGrid');
+            const emptyState = document.getElementById('emptyState');
+            document.getElementById('matchCount').textContent = cars.length;
+
+            grid.innerHTML = '';
+
+            if (cars.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            cars.forEach(car => {
+                const placeholder = "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=600&auto=format&fit=crop";
+                const displayImg = (car.media_urls && car.media_urls.length > 0) ? car.media_urls[0] : placeholder;
+                const formattedPrice = car.price_gbp ? `£${parseInt(car.price_gbp).toLocaleString()}` : "POA";
+                
+                // Fallback title formatting
+                const displayTitle = car.heading || `${car.year || ''} ${String(car.make || '').toUpperCase()} ${car.model || ''}`.trim();
+
+                const card = document.createElement('div');
+                card.className = "bg-brand-cardBg border border-gray-800/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-gray-700/80 transition duration-300 shadow-lg group";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="aspect-[16/10] overflow-hidden bg-gray-900 border-b border-gray-800 relative">
+                            <img src="${displayImg}" alt="Car Frame" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500">
+                            <span class="absolute top-3 left-3 bg-brand-bgDark/80 text-[10px] text-brand-green border border-brand-green/30 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
+                                ${car.lifestyle_indicators?.ulez_environmental?.status || 'Active Asset'}
+                            </span>
+                        </div>
+                        
+                        <div class="p-5 space-y-3">
+                            <div>
+                                <h3 class="text-white font-bold text-sm tracking-tight leading-snug line-clamp-1">${displayTitle}</h3>
+                                <p class="text-xs text-gray-400 mt-0.5">${car.miles ? parseInt(car.miles).toLocaleString() + ' miles' : '0 miles'} · ${car.bhp || car.horsepower || 'N/A'} BHP</p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                <span class="bg-gray-800/50 text-gray-300 text-[10px] px-2 py-0.5 rounded border border-gray-700/50">${car.lifestyle_indicators?.stroller_test?.grade || 'Standard Space'}</span>
+                                <span class="bg-gray-800/50 text-gray-300 text-[10px] px-2 py-0.5 rounded border border-gray-700/50">${car.lifestyle_indicators?.insurance_running_cost?.tier || 'Group N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 pt-0 mt-auto flex items-center justify-between border-t border-gray-800/30 pt-4">
+                        <span class="text-white font-bold text-base tracking-tight">${formattedPrice}</span>
+                        <a href="compare-cars.html?ids=${car.id}" class="bg-brand-green text-brand-bgDark font-bold text-xs px-3.5 py-2 rounded-lg hover:bg-white transition duration-200">
+                            Compare Matrix
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function resetAllFilters() {
+            document.getElementById('filterSearch').value = '';
+            document.getElementById('filterMake').value = 'ALL';
+            document.getElementById('filterModel').value = 'ALL';
+            document.getElementById('filterPrice').value = 150000;
+            
+            populateModelDropdown();
+            updatePriceLabel();
+            applyFilters();
+        }
+    </script>
+</body>
+</html>

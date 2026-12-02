@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarCompare | Dynamic Matchup Matrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb { background: #21262d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #30363d; }
+        html { scroll-behavior: smooth; }
+        
+        .matrix-cell {
+            transition: background-color 0.4s ease, color 0.3s ease;
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            green: '#4ade80',    
+                            darkGreen: '#1e3a24',
+                            bgDark: '#0d1117',   
+                            cardBg: '#161b22',   
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-bgDark text-gray-100 font-sans overflow-x-hidden pt-20">
+
+    <nav class="fixed top-0 left-0 w-full z-50 bg-brand-bgDark/80 backdrop-blur-md border-b border-gray-800/50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="window.location.reload()">
+                <div class="w-6 h-6 rounded-full border-2 border-brand-green flex items-center justify-center">
+                    <div class="w-2 h-2 bg-brand-green rounded-full"></div>
+                </div>
+                <span class="text-white font-bold text-lg tracking-tight">CarCompare</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-400">
+                <a href="index.html" class="text-white hover:text-brand-green transition">Home</a>
+                <a href="browse-cars.html" class="hover:text-brand-green transition">Browse Cars</a>
+                <a href="saved.html" class="hover:text-brand-green transition">Saved Cars</a>
+                <a href="#" class="hover:text-brand-green transition">Chat</a>
+                <a href="#" class="hover:text-brand-green transition">About</a>
+            </div>
+
+            <div>
+                <button class="border border-brand-green text-brand-green px-5 py-1.5 rounded-md text-sm font-medium hover:bg-brand-green hover:text-brand-bgDark transition duration-300">
+                    Login
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="border-b border-gray-800 pb-6 mb-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-green">Interactive Evaluation</span>
+            <h1 class="text-3xl font-bold text-white tracking-tight mt-1">Dynamic Matchup Matrix</h1>
+            <p class="text-sm text-gray-400 mt-1">Select any two vehicles from the dropdown pickers. The layout automatically updates color-coded winners and losers based on track specs and daily lifestyle metrics.</p>
+        </div>
+
+        <div class="bg-brand-cardBg border border-gray-800 rounded-2xl overflow-hidden shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[750px]">
+                    
+                    <thead>
+                        <tr class="bg-brand-bgDark/40 border-b border-gray-800">
+                            <th class="p-6 text-sm font-bold tracking-wider text-gray-400 w-1/4 uppercase">Spec Metric</th>
+                            
+                            <th class="p-6 text-center w-3/8 border-r border-gray-800/30">
+                                <div class="space-y-4 max-w-sm mx-auto">
+                                    <div class="relative">
+                                        <label class="text-[10px] uppercase tracking-widest text-gray-500 block mb-1 text-left font-bold">Select Vehicle A</label>
+                                        <select id="selectCarA" onchange="updateComparison()" class="w-full bg-brand-bgDark border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green cursor-pointer">
+                                            <option>Loading Inventory...</option>
+                                        </select>
+                                    </div>
+                                    <div class="aspect-[16/9] rounded-xl overflow-hidden border border-gray-800 bg-gray-900 shadow-inner">
+                                        <img id="imgCarA" src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=600&auto=format&fit=crop" alt="Car A" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                            </th>
+                            
+                            <th class="p-6 text-center w-3/8">
+                                <div class="space-y-4 max-w-sm mx-auto">
+                                    <div class="relative">
+                                        <label class="text-[10px] uppercase tracking-widest text-gray-500 block mb-1 text-left font-bold">Select Vehicle B</label>
+                                        <select id="selectCarB" onchange="updateComparison()" class="w-full bg-brand-bgDark border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green cursor-pointer">
+                                            <option>Loading Inventory...</option>
+                                        </select>
+                                    </div>
+                                    <div class="aspect-[16/9] rounded-xl overflow-hidden border border-gray-800 bg-gray-900 shadow-inner">
+                                        <img id="imgCarB" src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=600&auto=format&fit=crop" alt="Car B" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody class="divide-y divide-gray-800/50 text-sm">
+                        
+                        <tr id="row_bhp">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">Engine Output (BHP)</td>
+                            <td id="cell_A_bhp" class="matrix-cell p-4 text-center border-r border-gray-800/20 font-medium"></td>
+                            <td id="cell_B_bhp" class="matrix-cell p-4 text-center font-medium"></td>
+                        </tr>
+
+                        <tr id="row_torque">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">Torque Curve</td>
+                            <td id="cell_A_torque" class="matrix-cell p-4 text-center border-r border-gray-800/20 font-medium"></td>
+                            <td id="cell_B_torque" class="matrix-cell p-4 text-center font-medium"></td>
+                        </tr>
+
+                        <tr id="row_top_speed">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">Top Speed</td>
+                            <td id="cell_A_top_speed" class="matrix-cell p-4 text-center border-r border-gray-800/20"></td>
+                            <td id="cell_B_top_speed" class="matrix-cell p-4 text-center"></td>
+                        </tr>
+
+                        <tr id="row_zero_60">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">0-60 mph Acceleration</td>
+                            <td id="cell_A_zero_60" class="matrix-cell p-4 text-center border-r border-gray-800/20"></td>
+                            <td id="cell_B_zero_60" class="matrix-cell p-4 text-center"></td>
+                        </tr>
+
+                        <tr id="row_price">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">Market Value</td>
+                            <td id="cell_A_price" class="matrix-cell p-4 text-center border-r border-gray-800/20 font-medium"></td>
+                            <td id="cell_B_price" class="matrix-cell p-4 text-center font-medium"></td>
+                        </tr>
+
+                        <tr id="row_miles">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">Odometer Mileage</td>
+                            <td id="cell_A_miles" class="matrix-cell p-4 text-center border-r border-gray-800/20"></td>
+                            <td id="cell_B_miles" class="matrix-cell p-4 text-center"></td>
+                        </tr>
+
+                        <tr id="row_stroller">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">The Stroller Test <span class="text-[10px] text-gray-500 block">(Pram &amp; Boot Space Evaluation)</span></td>
+                            <td id="cell_A_stroller" class="matrix-cell p-4 text-center border-r border-gray-800/20"></td>
+                            <td id="cell_B_stroller" class="matrix-cell p-4 text-center"></td>
+                        </tr>
+
+                        <tr id="row_ulez">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">Urban Compliance <span class="text-[10px] text-gray-500 block">(ULEZ Emission Liability)</span></td>
+                            <td id="cell_A_ulez" class="matrix-cell p-4 text-center border-r border-gray-800/20"></td>
+                            <td id="cell_B_ulez" class="matrix-cell p-4 text-center"></td>
+                        </tr>
+
+                        <tr id="row_insurance">
+                            <td class="p-4 px-6 font-semibold text-gray-400 bg-brand-bgDark/10">Insurance Risk Rating</td>
+                            <td id="cell_A_insurance" class="matrix-cell p-4 text-center border-r border-gray-800/20"></td>
+                            <td id="cell_B_insurance" class="matrix-cell p-4 text-center"></td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-gray-900 bg-brand-bgDark mt-24 relative z-40">
+        <div class="max-w-7xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center space-x-2">
+                <div class="w-5 h-5 rounded-full border-2 border-brand-green flex items-center justify-center">
+                    <div class="w-1.5 h-1.5 bg-brand-green rounded-full"></div>
+                </div>
+                <span class="text-white text-sm font-semibold tracking-tight">CarCompare © 2026</span>
+            </div>
+            <div class="flex space-x-6 text-xs text-gray-500">
+                <a href="#" class="hover:text-brand-green transition">Privacy Policy</a>
+                <a href="#" class="hover:text-brand-green transition">Terms of Service</a>
+                <a href="#" class="hover:text-brand-green transition">Contact Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000/api";
+        let liveInventoryCache = [];
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await bootstrapMatrixData();
+        });
+
+        /**
+         * Pulls total active database records from FastAPI to configure the matrix selectors
+         */
+        async function bootstrapMatrixData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/cars`);
+                const payload = await response.json();
+                
+                if (payload.status === "success") {
+                    liveInventoryCache = payload.data;
+                    populateDropdownSelectors(liveInventoryCache);
+                    applyInitialSelection();
+                }
+            } catch (error) {
+                console.error("Matrix Network Connection Interrupted:", error);
+                document.querySelector('tbody').innerHTML = `
+                    <tr>
+                        <td colspan="3" class="p-8 text-center text-sm text-red-400 bg-brand-cardBg">
+                            Failed to establish handshake with API server pipeline. Verify python server.py execution.
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        function populateDropdownSelectors(cars) {
+            const selectA = document.getElementById('selectCarA');
+            const selectB = document.getElementById('selectCarB');
+            
+            selectA.innerHTML = '';
+            selectB.innerHTML = '';
+
+            if (cars.length === 0) {
+                const opt = document.createElement('option');
+                opt.textContent = "No Cars Loaded in Database";
+                selectA.appendChild(opt);
+                selectB.appendChild(opt.cloneNode(true));
+                return;
+            }
+
+            cars.forEach(car => {
+                const titleText = `${car.year || ''} ${String(car.make).toUpperCase()} ${car.heading}`;
+                
+                const optA = document.createElement('option');
+                optA.value = car.id;
+                optA.textContent = titleText;
+                selectA.appendChild(optA);
+
+                const optB = document.createElement('option');
+                optB.value = car.id;
+                optB.textContent = titleText;
+                selectB.appendChild(optB);
+            });
+        }
+
+        /**
+         * Parses URL parameters to pre-load selections across redirect click events
+         */
+        function applyInitialSelection() {
+            const selectA = document.getElementById('selectCarA');
+            const selectB = document.getElementById('selectCarB');
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetIds = urlParams.get('ids'); 
+
+            if (targetIds) {
+                const parsedIds = targetIds.split(',');
+                if (parsedIds[0] && selectA.querySelector(`option[value="${parsedIds[0]}"]`)) {
+                    selectA.value = parsedIds[0];
+                }
+                if (parsedIds[1] && selectB.querySelector(`option[value="${parsedIds[1]}"]`)) {
+                    selectB.value = parsedIds[1];
+                } else if (liveInventoryCache.length > 1) {
+                    selectB.value = liveInventoryCache[1].id;
+                }
+            } else if (liveInventoryCache.length >= 2) {
+                selectA.value = liveInventoryCache[0].id;
+                selectB.value = liveInventoryCache[1].id;
+            }
+            
+            updateComparison();
+        }
+
+        /**
+         * Main side-by-side comparison algorithmic engine
+         */
+        function updateComparison() {
+            const idA = document.getElementById('selectCarA').value;
+            const idB = document.getElementById('selectCarB').value;
+            
+            const carA = liveInventoryCache.find(c => String(c.id) === String(idA));
+            const carB = liveInventoryCache.find(c => String(c.id) === String(idB));
+
+            if (!carA || !carB) return;
+
+            // Map image references with fallback support
+            const placeholder = "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=600&auto=format&fit=crop";
+            document.getElementById('imgCarA').src = (carA.media_urls && carA.media_urls.length > 0) ? carA.media_urls[0] : placeholder;
+            document.getElementById('imgCarB').src = (carB.media_urls && carB.media_urls.length > 0) ? carB.media_urls[0] : placeholder;
+
+            // Hierarchy layout weights to grade pram compatibility winners
+            const strollerWeights = { "Tight Squeeze": 1, "Standard Pram Compatible": 2, "Full Family Pack": 3, "Expansive Utility Tier": 4 };
+
+            // Metrics calculation profile
+            const evaluationMatrix = [
+                // MECHANICAL SPEC MATRIX LAYER
+                {
+                    key: 'bhp',
+                    extractFn: c => c.bhp || c.horsepower,
+                    renderFn: c => (c.bhp || c.horsepower) ? `${c.bhp || c.horsepower} bhp` : "N/A",
+                    evalFn: (a, b) => parseFloat(a.bhp || a.horsepower || 0) > parseFloat(b.bhp || b.horsepower || 0)
+                },
+                {
+                    key: 'torque',
+                    extractFn: c => c.torque,
+                    renderFn: c => c.torque ? `${c.torque} Nm` : "N/A",
+                    evalFn: (a, b) => parseFloat(a.torque || 0) > parseFloat(b.torque || 0)
+                },
+                {
+                    key: 'top_speed',
+                    extractFn: c => c.top_speed || c.topSpeedUnlimited || c.top_speed_mph,
+                    renderFn: c => {
+                        const speed = c.top_speed || c.topSpeedUnlimited || c.top_speed_mph;
+                        return speed ? `${speed} mph` : "N/A";
+                    },
+                    evalFn: (a, b) => parseFloat(a.top_speed || a.topSpeedUnlimited || a.top_speed_mph || 0) > parseFloat(b.top_speed || b.topSpeedUnlimited || b.top_speed_mph || 0)
+                },
+                {
+                    key: 'zero_60',
+                    extractFn: c => c.zero60 || c.zero_to_sixty,
+                    renderFn: c => (c.zero60 || c.zero_to_sixty) ? `${c.zero60 || c.zero_to_sixty} sec` : "N/A",
+                    evalFn: (a, b) => parseFloat(a.zero60 || a.zero_to_sixty || 99) < parseFloat(b.zero60 || b.zero_to_sixty || 99) // Lower sprint time wins
+                },
+                // COMMERCIAL SPEC MATRIX LAYER
+                {
+                    key: 'price',
+                    extractFn: c => c.price_gbp,
+                    renderFn: c => c.price_gbp ? `£${parseInt(c.price_gbp).toLocaleString()}` : "POA",
+                    evalFn: (a, b) => (a.price_gbp || Infinity) < (b.price_gbp || Infinity) // Cheaper wins
+                },
+                {
+                    key: 'miles',
+                    extractFn: c => c.miles,
+                    renderFn: c => c.miles ? `${parseInt(c.miles).toLocaleString()} mi` : "0 mi",
+                    evalFn: (a, b) => (a.miles || Infinity) < (b.miles || Infinity) // Lower mileage wins
+                },
+                // LIFESTYLE INSIGHT LAYER
+                {
+                    key: 'stroller',
+                    extractFn: c => c.lifestyle_indicators?.stroller_test?.grade,
+                    renderFn: c => c.lifestyle_indicators?.stroller_test ? `<div class="font-bold text-white">${c.lifestyle_indicators.stroller_test.grade}</div><div class="text-[11px] text-gray-400 mt-0.5 leading-tight mx-4">${c.lifestyle_indicators.stroller_test.description}</div>` : "N/A",
+                    evalFn: (a, b) => (strollerWeights[a.lifestyle_indicators?.stroller_test?.grade] || 0) > (strollerWeights[b.lifestyle_indicators?.stroller_test?.grade] || 0)
+                },
+                {
+                    key: 'ulez',
+                    extractFn: c => c.lifestyle_indicators?.ulez_environmental?.status,
+                    renderFn: c => {
+                        if (!c.lifestyle_indicators?.ulez_environmental) return "N/A";
+                        const status = c.lifestyle_indicators.ulez_environmental.status;
+                        const badge = status === "ULEZ Exempt" ? "text-emerald-400 font-bold" : "text-rose-400";
+                        return `<div class="${badge}">${status}</div><div class="text-[11px] text-gray-500 mt-0.5 leading-tight mx-4">${c.lifestyle_indicators.ulez_environmental.rationale}</div>`;
+                    },
+                    evalFn: (a, b) => a.lifestyle_indicators?.ulez_environmental?.status === "ULEZ Exempt" && b.lifestyle_indicators?.ulez_environmental?.status !== "ULEZ Exempt"
+                },
+                {
+                    key: 'insurance',
+                    extractFn: c => c.lifestyle_indicators?.insurance_running_cost?.tier,
+                    renderFn: c => c.lifestyle_indicators?.insurance_running_cost ? `<div class="font-medium text-white">${c.lifestyle_indicators.insurance_running_cost.tier}</div><div class="text-[11px] text-gray-400 mt-0.5 leading-tight mx-4">${c.lifestyle_indicators.insurance_running_cost.profile}</div>` : "N/A",
+                    evalFn: (a, b) => {
+                        if (!a.lifestyle_indicators?.insurance_running_cost || !b.lifestyle_indicators?.insurance_running_cost) return false;
+                        const getRank = text => text.includes("Very Cheap") ? 4 : text.includes("Moderate") ? 3 : text.includes("Premium") ? 2 : 1;
+                        return getRank(a.lifestyle_indicators.insurance_running_cost.tier) > getRank(b.lifestyle_indicators.insurance_running_cost.tier);
+                    }
+                }
+            ];
+
+            // Render evaluation updates onto DOM viewport layout
+            evaluationMatrix.forEach(row => {
+                const cellA = document.getElementById(`cell_A_${row.key}`);
+                const cellB = document.getElementById(`cell_B_${row.key}`);
+                
+                const contentA = row.renderFn(carA);
+                const contentB = row.renderFn(carB);
+
+                let isWinnerA = false;
+                let isWinnerB = false;
+
+                if (idA !== idB) {
+                    const valA = row.extractFn(carA);
+                    const valB = row.extractFn(carB);
+                    
+                    if (valA !== undefined && valB !== undefined && valA !== null && valB !== null && valA !== valB) {
+                        isWinnerA = row.evalFn(carA, carB);
+                        isWinnerB = row.evalFn(carB, carA);
+                    }
+                }
+
+                cellA.innerHTML = contentA + (isWinnerA ? ' <span class="text-[11px] block font-bold text-emerald-400 mt-1">★ Performance Winner</span>' : '');
+                cellB.innerHTML = contentB + (isWinnerB ? ' <span class="text-[11px] block font-bold text-emerald-400 mt-1">★ Performance Winner</span>' : '');
+
+                if (idA === idB) {
+                    applyStyle(cellA, 'neutral');
+                    applyStyle(cellB, 'neutral');
+                } else {
+                    applyStyle(cellA, isWinnerA ? 'winner' : (isWinnerB ? 'loser' : 'neutral'));
+                    applyStyle(cellB, isWinnerB ? 'winner' : (isWinnerA ? 'loser' : 'neutral'));
+                }
+            });
+        }
+
+        function applyStyle(element, state) {
+            element.classList.remove('bg-green-950/20', 'text-brand-green', 'bg-red-950/10', 'text-gray-300');
+            if (state === 'winner') {
+                element.classList.add('bg-green-950/20', 'text-brand-green');
+            } else if (state === 'loser') {
+                element.classList.add('bg-red-950/10');
+            } else {
+                element.classList.add('text-gray-300');
+            }
+        }
+    </script>
+</body>
+</html>
